@@ -6,8 +6,13 @@
     }
   },
   "rewrites": [
-    { "source": "/api/posts/:id/like",    "destination": "/api/posts/[id]/like" },
-    { "source": "/api/posts/:id/comment", "destination": "/api/posts/[id]/comment" }
+    { "source": "/api/ai/search",              "destination": "/api/ai" },
+    { "source": "/api/ai/describe",             "destination": "/api/ai" },
+    { "source": "/api/ai/harmonize",            "destination": "/api/ai" },
+    { "source": "/api/auth/me",                 "destination": "/api/auth" },
+    { "source": "/api/auth/profile",            "destination": "/api/auth" },
+    { "source": "/api/posts/:id/like",          "destination": "/api/posts/[id]/like" },
+    { "source": "/api/posts/:id/comment",       "destination": "/api/posts/[id]/comment" }
   ],
   "headers": [
     {
