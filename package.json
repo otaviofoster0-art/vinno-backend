@@ -7,7 +7,7 @@
     "deploy": "vercel --prod"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "openai": "^4.77.0",
     "@supabase/supabase-js": "^2.49.0"
   },
   "devDependencies": {

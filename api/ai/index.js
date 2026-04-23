@@ -1,8 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import { cors } from '../../lib/cors.js'
 import { rateLimit, getIP } from '../../lib/rateLimit.js'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
 export default async function handler(req, res) {
   if (cors(req, res)) return
@@ -21,8 +21,8 @@ export default async function handler(req, res) {
     const safeQuery = query.trim().slice(0, 100).replace(/[<>]/g, '')
 
     try {
-      const message = await anthropic.messages.create({
-        model: 'claude-sonnet-4-6',
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
         max_tokens: 800,
         messages: [{
           role: 'user',
@@ -49,13 +49,14 @@ Retorne SOMENTE JSON válido, sem markdown:
 Retorne até 4 vinhos reais, priorizando os mais consumidos no Brasil. Sem markdown, sem explicações.`
         }]
       })
-      const text = message.content.filter(b => b.type === 'text').map(b => b.text).join('')
+      const text = completion.choices[0].message.content
       try {
         return res.status(200).json(JSON.parse(text.replace(/```json|```/g, '').trim()))
       } catch {
         return res.status(500).json({ error: 'Falha ao interpretar resposta da IA' })
       }
     } catch (e) {
+      console.error('OpenAI error:', e.message)
       return res.status(500).json({ error: 'Serviço de IA indisponível' })
     }
   }
@@ -66,8 +67,8 @@ Retorne até 4 vinhos reais, priorizando os mais consumidos no Brasil. Sem markd
     if (!wine || !tsheet) return res.status(400).json({ error: 'Dados incompletos' })
 
     try {
-      const message = await anthropic.messages.create({
-        model: 'claude-sonnet-4-6',
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
         max_tokens: 300,
         messages: [{
           role: 'user',
@@ -79,9 +80,10 @@ Atributos: ${JSON.stringify(tsheet)}
 Retorne apenas a descrição, sem prefácio ou explicação.`
         }]
       })
-      const description = message.content.filter(b => b.type === 'text').map(b => b.text).join('').trim()
+      const description = completion.choices[0].message.content.trim()
       return res.status(200).json({ description })
     } catch (e) {
+      console.error('OpenAI error:', e.message)
       return res.status(500).json({ error: 'Serviço de IA indisponível' })
     }
   }
@@ -97,8 +99,8 @@ Retorne apenas a descrição, sem prefácio ou explicação.`
     const hasCellar = cellarList.length > 0
 
     try {
-      const message = await anthropic.messages.create({
-        model: 'claude-sonnet-4-6',
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
         max_tokens: 600,
         messages: [{
           role: 'user',
@@ -121,13 +123,14 @@ Inclua até 3 vinhos da adega que melhor combinam. Se nenhum combinar bem, retor
 Sem markdown, sem explicações fora do JSON.`
         }]
       })
-      const text = message.content.filter(b => b.type === 'text').map(b => b.text).join('')
+      const text = completion.choices[0].message.content
       try {
         return res.status(200).json(JSON.parse(text.replace(/```json|```/g, '').trim()))
       } catch {
         return res.status(500).json({ error: 'Falha ao interpretar resposta da IA' })
       }
     } catch (e) {
+      console.error('OpenAI error:', e.message)
       return res.status(500).json({ error: 'Serviço de IA indisponível' })
     }
   }
